@@ -27,7 +27,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  animation: pageEnter 0.8s ease forwards;
+  animation: pageEnter 0.8s ease;
 }
 
 @keyframes pageEnter {
@@ -56,8 +56,8 @@ body {
 }
 
 @keyframes ambient-pulse {
-  0% { opacity: 0.65; transform: scale(1); }
-  100% { opacity: 1; transform: scale(1.06); }
+  0% { opacity: 0.65; }
+  100% { opacity: 1; }
 }
 
 /* Вертикальна сцена для 12 квітів (постійно 100% яскравості) */
@@ -69,8 +69,7 @@ body {
   height: min(78dvh, 650px);
   overflow: visible;
   transform-origin: center center;
-  transform: translate(-50%, -50%) scale(1.12);
-  animation: shrink 2s ease-in-out forwards 2.5s;
+  transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 2;
 }
@@ -81,8 +80,21 @@ body {
   width: 13%;
   aspect-ratio: 16;
   container-type: inline-size;
-  filter: drop-shadow(0 0 26cqi var(--glow-violet));
   transform-origin: bottom center;
+}
+
+/* Свічення без filter: легкий радіальний градієнт (Safari/iOS не тягне великі drop-shadow на анімованих елементах) */
+.flower-container::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 90cqi;
+  height: 90cqi;
+  transform: translate(-50%, 55%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(192, 68, 255, 0.38) 0%, rgba(192, 68, 255, 0.14) 42%, transparent 70%);
+  pointer-events: none;
 }
 
 .flower-container:nth-child(1)  { top: 44%; left: 50%; width: 15%; z-index: 5; }
@@ -113,14 +125,13 @@ body {
   width: 30cqi;
   aspect-ratio: 1.5;
   background: radial-gradient(circle, #ffffff 0%, #f3e8ff 24%, #c084fc 58%, #6b21a8 100%);
-  box-shadow: inset 0 -3cqi 5cqi rgba(59, 7, 100, 0.7), 0 0 24cqi #d8b4fe;
+  box-shadow: inset 0 -3cqi 5cqi rgba(59, 7, 100, 0.7), 0 0 16cqi #d8b4fe;
   position: absolute;
   scale: 0;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   border-radius: 100% / 90%;
-  filter: drop-shadow(0 0 16cqi #c084fc);
   transform-origin: top left;
 }
 
@@ -129,7 +140,7 @@ body {
   aspect-ratio: 1;
   background-color: #9333ea;
   background-image: linear-gradient(135deg, #7c3aed 0%, #d8b4fe 40%, #a855f7 68%, #581c87 100%);
-  box-shadow: inset 0 0 10cqi rgba(250, 232, 255, 0.45), 0 0 18cqi rgba(192, 132, 252, 0.8);
+  box-shadow: inset 0 0 6cqi rgba(250, 232, 255, 0.45), 0 0 8cqi rgba(192, 132, 252, 0.6);
   position: absolute;
   opacity: 0;
 }
@@ -145,7 +156,7 @@ body {
 
 /* Яскраві лавандові та фіолетові вогники біля бутонів */
 .flower-light {
-  width: 3.4cqi;
+  width: 6cqi;
   aspect-ratio: 1;
   position: absolute;
   border-radius: 50%;
@@ -153,13 +164,11 @@ body {
 }
 
 .flower-light:nth-child(odd) {
-  background-color: #faf5ff;
-  filter: blur(1.2cqi) drop-shadow(0 0 8cqi #d8b4fe);
+  background: radial-gradient(circle, #ffffff 0%, rgba(216, 180, 254, 0.85) 38%, transparent 72%);
 }
 
 .flower-light:nth-child(even) {
-  background-color: #d8b4fe;
-  filter: blur(1.2cqi) drop-shadow(0 0 8cqi #a855f7);
+  background: radial-gradient(circle, #e9d5ff 0%, rgba(168, 85, 247, 0.85) 38%, transparent 72%);
 }
 
 .flower-light__1 { top: 10%; left: 20%; scale: 0.8; }
@@ -254,7 +263,7 @@ body {
 .animate.flower-container { animation: flower-rotate 12s linear infinite; }
 .animate .flower-circle { animation: grass-grow 0.25s ease-in forwards 2s; }
 .animate .flower-petal {
-  animation: petal-grow 0.45s ease-in forwards, flower-rotate 3s linear infinite;
+  animation: petal-grow 0.45s ease-in forwards;
 }
 
 .animate .flower-petal__3 { animation-delay: 2.1s; }
@@ -267,8 +276,8 @@ body {
 .animate .flower-petal__1 { animation-delay: 2.65s; }
 
 .animate .flower-stem { animation: stem-grow 2s ease-in forwards; }
-.animate .flower-grass { animation: grass-grow 0.8s ease-in forwards 1s, flower-rotate 6s linear infinite; }
-.animate .flower-leaf { animation: grass-grow 0.6s ease-in forwards, flower-rotate 6s linear infinite; }
+.animate .flower-grass { animation: grass-grow 0.8s ease-in forwards 1s; }
+.animate .flower-leaf { animation: grass-grow 0.6s ease-in forwards; }
 
 .animate .flower-leaf__2 { animation-delay: 1.4s; }
 .animate .flower-leaf__1 { animation-delay: 1.3s; }
@@ -297,7 +306,7 @@ body {
 
 @keyframes grass-grow { to { opacity: 1; scale: 1; } }
 @keyframes stem-grow {
-  0% { border-radius: 10%; }
+  0% { transform: scaleY(0); }
   100% { transform: scaleY(1); }
 }
 @keyframes flower-rotate {
@@ -343,8 +352,8 @@ body {
     rgba(16, 18, 28, 0.56) 0%,
     rgba(10, 12, 20, 0.72) 100%
   );
-  backdrop-filter: blur(15px) saturate(135%);
-  -webkit-backdrop-filter: blur(15px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
     0 14px 40px rgba(0, 0, 0, 0.52),
