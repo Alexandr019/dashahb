@@ -89,9 +89,13 @@ setTimeout(() => {
 
 // 3. Картка з'являється після того, як розквітли всі квіти
 const glassCard = document.getElementById('glassCard');
-setTimeout(() => {
+let cardShown = false;
+function showCard() {
+  if (cardShown) return;
+  cardShown = true;
   glassCard.classList.add('show');
-}, 6900);
+}
+setTimeout(showCard, 6900);
 
 // 4. Фонові зірочки та вогники (білі й фіолетово-лавандові)
 const canvas = document.getElementById('particles-canvas');
@@ -101,7 +105,7 @@ let width = window.innerWidth;
 let height = window.innerHeight;
 
 function resizeCanvas() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   width = window.innerWidth;
   height = window.innerHeight;
   canvas.width = width * dpr;
@@ -116,6 +120,51 @@ window.addEventListener('resize', resizeCanvas);
 
 const particleColors = ['#ffffff', '#f3e8ff', '#e9d5ff', '#d8b4fe', '#c084fc'];
 const particles = [];
+
+// Готові «світні» спрайти: малюємо один раз, далі лише drawImage (без shadowBlur)
+const spriteCache = {};
+function getSprite(color, isOrb, size) {
+  const key = `${color}|${isOrb ? 'o' : 's'}|${Math.round(size)}`;
+  if (spriteCache[key]) return spriteCache[key];
+
+  const pad = 14;
+  const r = Math.ceil(size) + pad;
+  const c = document.createElement('canvas');
+  c.width = c.height = r * 2;
+  const g = c.getContext('2d');
+  g.translate(r, r);
+
+  // м'яке свічення
+  const glow = g.createRadialGradient(0, 0, 0, 0, 0, r);
+  glow.addColorStop(0, color);
+  glow.addColorStop(0.25, color + '99');
+  glow.addColorStop(1, color + '00');
+  g.globalAlpha = 0.55;
+  g.fillStyle = glow;
+  g.beginPath();
+  g.arc(0, 0, r, 0, Math.PI * 2);
+  g.fill();
+
+  // саме тіло: кружечок або зірочка
+  g.globalAlpha = 1;
+  g.fillStyle = color;
+  g.beginPath();
+  if (isOrb) {
+    g.arc(0, 0, size * 0.42, 0, Math.PI * 2);
+  } else {
+    const q = size;
+    g.moveTo(0, -q);
+    g.quadraticCurveTo(0, 0, q, 0);
+    g.quadraticCurveTo(0, 0, 0, q);
+    g.quadraticCurveTo(0, 0, -q, 0);
+    g.quadraticCurveTo(0, 0, 0, -q);
+    g.closePath();
+  }
+  g.fill();
+
+  spriteCache[key] = { canvas: c, r };
+  return spriteCache[key];
+}
 
 class GlowParticle {
   constructor(x, y, isBurst = false) {
@@ -162,23 +211,10 @@ class GlowParticle {
   draw() {
     if (this.alpha <= 0) return;
     const pulse = this.isBurst ? 1 : 0.75 + 0.25 * Math.sin(this.twinkle);
+    const sprite = getSprite(this.color, this.isOrb, this.size);
 
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.globalAlpha = this.alpha * pulse;
-    ctx.fillStyle = this.color;
-    ctx.shadowColor = this.color;
-    ctx.shadowBlur = this.isOrb ? 12 : 10;
-
-    if (this.isOrb) {
-      ctx.beginPath();
-      ctx.arc(0, 0, this.size * 0.42, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      this.drawStar(this.size);
-    }
-
-    ctx.restore();
+    ctx.globalAlpha = Math.max(0, Math.min(1, this.alpha * pulse));
+    ctx.drawImage(sprite.canvas, this.x - sprite.r, this.y - sprite.r);
   }
 }
 
@@ -192,7 +228,10 @@ function spawnBurst(x, y, count = 16) {
   }
 }
 
+let canvasRunning = true;
+
 function animateCanvas() {
+  if (!canvasRunning) return;
   ctx.clearRect(0, 0, width, height);
 
   for (let i = particles.length - 1; i >= 0; i--) {
@@ -204,10 +243,20 @@ function animateCanvas() {
     }
   }
 
+  ctx.globalAlpha = 1;
   requestAnimationFrame(animateCanvas);
 }
 
 animateCanvas();
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    canvasRunning = false;
+  } else if (!canvasRunning) {
+    canvasRunning = true;
+    animateCanvas();
+  }
+});
 
 window.addEventListener('click', (e) => {
   if (e.target.closest('button, a, video, .glass-card, .lightbox')) return;
