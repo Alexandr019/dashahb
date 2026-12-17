@@ -17,7 +17,7 @@
 
     html, body {
       height: 100%;
-      background: #14101f;
+      background: #14101f url('stadium-bg.jpg') center center / cover no-repeat;
       font-family: 'Montserrat', sans-serif;
       color: #ffffff;
       overflow: hidden;
@@ -446,21 +446,21 @@
 <body>
   <div class="phone-frame">
     <div class="logo-wrap">
-      <img class="logo-img" src="bigass-logo.png" alt="BIGASS" />
+      <img class="logo-img" src="bigass-logo.png" alt="BIGASS" decoding="async" />
     </div>
 
     <main class="roster" id="roster">
       <!-- САША (ліворуч) -->
       <div class="character" data-index="0">
         <div class="real-photo-box">
-          <img src="3.jpg" alt="Саша" />
+          <img src="3.jpg" alt="Саша" decoding="async" />
         </div>
         <div class="avatar-stage">
           <div class="avatar-frame">
             <svg class="select-bracket" viewBox="0 0 120 230" preserveAspectRatio="none">
               <polygon points="10,2 110,2 118,10 118,220 110,228 10,228 2,220 2,10" fill="none" stroke="#ffffff" stroke-width="2" vector-effect="non-scaling-stroke" />
             </svg>
-            <img class="avatar-img" src="sasha-avatar.png" alt="Саша" />
+            <img class="avatar-img" src="sasha-avatar.png" alt="Саша" decoding="async" />
           </div>
         </div>
         <div class="nameplate"><span>Саша</span></div>
@@ -469,14 +469,14 @@
       <!-- ДАША (центр) -->
       <div class="character center" data-index="1">
         <div class="real-photo-box">
-          <img src="1.jpg" alt="Даша" />
+          <img src="1.jpg" alt="Даша" decoding="async" />
         </div>
         <div class="avatar-stage">
           <div class="avatar-frame">
             <svg class="select-bracket" viewBox="0 0 160 280" preserveAspectRatio="none">
               <polygon points="12,2 148,2 158,12 158,268 148,278 12,278 2,268 2,12" fill="none" stroke="#ffffff" stroke-width="2.2" vector-effect="non-scaling-stroke" />
             </svg>
-            <img class="avatar-img" src="dasha-avatar.png" alt="Даша" />
+            <img class="avatar-img" src="dasha-avatar.png" alt="Даша" decoding="async" />
           </div>
         </div>
         <div class="nameplate"><span>Даша</span></div>
@@ -485,14 +485,14 @@
       <!-- МАША (праворуч) -->
       <div class="character" data-index="2">
         <div class="real-photo-box">
-          <img src="2.jpg" alt="Маша" />
+          <img src="2.jpg" alt="Маша" decoding="async" />
         </div>
         <div class="avatar-stage">
           <div class="avatar-frame">
             <svg class="select-bracket" viewBox="0 0 120 230" preserveAspectRatio="none">
               <polygon points="10,2 110,2 118,10 118,220 110,228 10,228 2,220 2,10" fill="none" stroke="#ffffff" stroke-width="2" vector-effect="non-scaling-stroke" />
             </svg>
-            <img class="avatar-img" src="masha-avatar.png" alt="Маша" />
+            <img class="avatar-img" src="masha-avatar.png" alt="Маша" decoding="async" />
           </div>
         </div>
         <div class="nameplate"><span>Маша</span></div>
@@ -516,12 +516,16 @@
     const pageTransition = document.getElementById('pageTransition');
 
     let isLeaving = false;
+    let introStarted = false;
 
     function clearState() {
       characters.forEach(el => el.classList.remove('active', 'selected'));
     }
 
     function runIntroSelection() {
+      if (introStarted) return;
+      introStarted = true;
+
       const steps = [
         { idx: 0, duration: 500 },
         { idx: 1, duration: 500 },
@@ -555,7 +559,37 @@
       }, elapsed);
     }
 
-    window.addEventListener('DOMContentLoaded', runIntroSelection);
+    function waitForImagesThenStart() {
+      const imgs = Array.from(document.querySelectorAll('img'));
+      const bgPreload = new Image();
+      bgPreload.src = 'stadium-bg.jpg';
+
+      const pending = imgs.filter(img => !img.complete);
+      if (pending.length === 0 && bgPreload.complete) {
+        runIntroSelection();
+        return;
+      }
+
+      const promises = pending.map(img => new Promise(resolve => {
+        img.addEventListener('load', resolve, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+      }));
+
+      if (!bgPreload.complete) {
+        promises.push(new Promise(resolve => {
+          bgPreload.addEventListener('load', resolve, { once: true });
+          bgPreload.addEventListener('error', resolve, { once: true });
+        }));
+      }
+
+      // Не чекаємо довше 2.5 сек, щоб не затримувати запуск на повільному зв'язку
+      Promise.race([
+        Promise.all(promises),
+        new Promise(resolve => setTimeout(resolve, 2500))
+      ]).then(runIntroSelection);
+    }
+
+    window.addEventListener('DOMContentLoaded', waitForImagesThenStart);
 
     window.addEventListener('pageshow', () => {
       pageTransition.classList.remove('leave');
