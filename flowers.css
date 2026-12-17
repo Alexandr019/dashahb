@@ -1,0 +1,864 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+:root {
+  --glow-violet: rgba(192, 68, 255, 0.9);
+}
+
+html, body {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  font-family: 'Montserrat', sans-serif;
+  color: #f8f7fc;
+  background: radial-gradient(circle at 50% 44%, #1c1336 0%, #0b0c18 52%, #030408 100%);
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: pageEnter 0.8s ease forwards;
+}
+
+@keyframes pageEnter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#particles-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ambient-overlay {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(168, 85, 247, 0.24) 0%, transparent 62%),
+    radial-gradient(circle at 50% 80%, rgba(20, 94, 88, 0.14) 0%, transparent 55%);
+  pointer-events: none;
+  z-index: 1;
+  animation: ambient-pulse 7s ease-in-out infinite alternate;
+}
+
+@keyframes ambient-pulse {
+  0% { opacity: 0.65; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.06); }
+}
+
+/* Вертикальна сцена для 12 квітів (постійно 100% яскравості) */
+.ground {
+  position: fixed;
+  top: 52%;
+  left: 50%;
+  width: min(94vw, 430px);
+  height: min(78dvh, 650px);
+  overflow: visible;
+  transform-origin: center center;
+  transform: translate(-50%, -50%) scale(1.12);
+  animation: shrink 2s ease-in-out forwards 2.5s;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.flower-container {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 13%;
+  aspect-ratio: 16;
+  container-type: inline-size;
+  filter: drop-shadow(0 0 26cqi var(--glow-violet));
+  transform-origin: bottom center;
+}
+
+.flower-container:nth-child(1)  { top: 44%; left: 50%; width: 15%; z-index: 5; }
+.flower-container:nth-child(2)  { top: 40%; left: 27%; width: 13%; z-index: 4; }
+.flower-container:nth-child(3)  { top: 40%; left: 73%; width: 13%; z-index: 4; }
+.flower-container:nth-child(4)  { top: 64%; left: 77%; width: 19%; z-index: 6; }
+.flower-container:nth-child(5)  { top: 68%; left: 27%; width: 21%; z-index: 6; }
+.flower-container:nth-child(6)  { top: 53%; left: 16%; width: 13%; z-index: 3; }
+.flower-container:nth-child(7)  { top: 20%; left: 20%; width: 10%; z-index: 2; }
+.flower-container:nth-child(8)  { top: 14%; left: 40%; width: 9%;  z-index: 1; }
+.flower-container:nth-child(9)  { top: 23%; left: 82%; width: 11%; z-index: 2; }
+.flower-container:nth-child(10) { top: 16%; left: 62%; width: 10%; z-index: 1; }
+.flower-container:nth-child(11) { top: 28%; left: 35%; width: 11%; z-index: 2; }
+.flower-container:nth-child(12) { top: 30%; left: 66%; width: 11%; z-index: 2; }
+
+/* Соковиті фіолетові голівки та яскраві лавандові серединки */
+.flower-top {
+  width: 50cqi;
+  aspect-ratio: 1.5;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  z-index: 2;
+}
+
+.flower-circle {
+  width: 30cqi;
+  aspect-ratio: 1.5;
+  background: radial-gradient(circle, #ffffff 0%, #f3e8ff 24%, #c084fc 58%, #6b21a8 100%);
+  box-shadow: inset 0 -3cqi 5cqi rgba(59, 7, 100, 0.7), 0 0 24cqi #d8b4fe;
+  position: absolute;
+  scale: 0;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 100% / 90%;
+  filter: drop-shadow(0 0 16cqi #c084fc);
+  transform-origin: top left;
+}
+
+.flower-petal {
+  width: 80%;
+  aspect-ratio: 1;
+  background-color: #9333ea;
+  background-image: linear-gradient(135deg, #7c3aed 0%, #d8b4fe 40%, #a855f7 68%, #581c87 100%);
+  box-shadow: inset 0 0 10cqi rgba(250, 232, 255, 0.45), 0 0 18cqi rgba(192, 132, 252, 0.8);
+  position: absolute;
+  opacity: 0;
+}
+
+.flower-petal__1 { bottom: 42%; right: 65%; border-radius: 0 100% 5% 100%; transform: rotate(-10deg) scale(0.82); }
+.flower-petal__2 { bottom: 42%; left: 65%; border-radius: 0 100% 5% 100%; transform: rotate(100deg) scale(0.82); }
+.flower-petal__3 { bottom: 40%; left: 10%; border-radius: 0 100% 50% 100%; transform: rotate(45deg) scale(0.8); }
+.flower-petal__4 { top: -10%; left: 80%; border-radius: 0 100% 0 100%; transform: rotate(135deg) scale(0.9); }
+.flower-petal__5 { top: -10%; right: 70%; border-radius: 0 100% 0 100%; transform: rotate(315deg) scale(0.9); }
+.flower-petal__6 { top: 50%; right: 65%; border-radius: 0 100% 10% 100% / 0 100% 5% 100%; transform: rotate(270deg) scale(1.1); }
+.flower-petal__7 { top: 50%; left: 65%; border-radius: 0 100% 10% 100% / 0 100% 5% 100%; transform: rotate(180deg) scale(1.1); }
+.flower-petal__8 { top: 50%; left: 10%; border-radius: 0 100% 50% 100% / 0 100% 30% 100%; transform: rotate(225deg) scale(1); }
+
+/* Яскраві лавандові та фіолетові вогники біля бутонів */
+.flower-light {
+  width: 3.4cqi;
+  aspect-ratio: 1;
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.flower-light:nth-child(odd) {
+  background-color: #faf5ff;
+  filter: blur(1.2cqi) drop-shadow(0 0 8cqi #d8b4fe);
+}
+
+.flower-light:nth-child(even) {
+  background-color: #d8b4fe;
+  filter: blur(1.2cqi) drop-shadow(0 0 8cqi #a855f7);
+}
+
+.flower-light__1 { top: 10%; left: 20%; scale: 0.8; }
+.flower-light__2 { top: 20%; left: 80%; scale: 1.2; }
+.flower-light__3 { top: 30%; left: 50%; scale: 1.4; }
+.flower-light__4 { top: 40%; left: 10%; }
+.flower-light__5 { top: 50%; left: 90%; scale: 1.8; }
+.flower-light__6 { top: 60%; left: 30%; }
+.flower-light__7 { top: 70%; left: 40%; scale: 0.55; }
+.flower-light__8 { top: 60%; left: 60%; }
+
+/* Смарагдові стебла, листя і трава для контрасту */
+.flower-bottom {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6%;
+  aspect-ratio: 0.025;
+  z-index: 1;
+}
+
+.flower-stem {
+  width: 100%;
+  height: 100%;
+  transform: scaleY(0);
+  background-image:
+    linear-gradient(to left, rgba(4, 20, 20, 0.5), transparent, rgba(16, 78, 72, 0.4)),
+    linear-gradient(to top, transparent 6%, #0f3d3e, #1f6f68);
+  border-radius: 50px 50px 0 0;
+  transform-origin: bottom center;
+  box-shadow: 0 0 8px rgba(34, 138, 128, 0.25);
+}
+
+.flower-leaf {
+  width: 42%;
+  aspect-ratio: 2.5;
+  position: absolute;
+  scale: 0;
+  opacity: 0;
+}
+
+.flower-leaf:nth-child(even) {
+  right: 55%;
+  background-image: linear-gradient(120deg, rgba(24, 108, 99, 0.88) 0%, rgba(10, 42, 42, 0) 90%);
+  border-radius: 0 100% 0 100%;
+  transform-origin: bottom right;
+}
+
+.flower-leaf:nth-child(odd) {
+  left: 55%;
+  background-image: linear-gradient(300deg, rgba(24, 108, 99, 0.88) 0%, rgba(10, 42, 42, 0) 90%);
+  border-radius: 100% 0 100% 0;
+  transform-origin: bottom left;
+}
+
+.flower-leaf__2 { top: 24%; transform: rotate(-15deg) scale(1); }
+.flower-leaf__1 { top: 30%; transform: rotate(15deg) scale(1); }
+.flower-leaf__4 { top: 36%; transform: rotate(-15deg) scale(1.2); }
+.flower-leaf__3 { top: 43%; transform: rotate(15deg) scale(1.2); }
+.flower-leaf__6 { top: 50%; transform: rotate(-15deg) scale(1.45); }
+.flower-leaf__5 { top: 57%; transform: rotate(15deg) scale(1.45); }
+
+.flower-grass {
+  position: absolute;
+  bottom: -14cqi;
+  width: 72cqi;
+  height: 105cqi;
+  opacity: 0;
+  scale: 0;
+  -webkit-mask-image: linear-gradient(to top, transparent 15%, #fff 50%);
+  mask-image: linear-gradient(to top, transparent 15%, #fff 50%);
+}
+
+.flower-grass:nth-child(odd) {
+  right: 55%;
+  border-top-right-radius: 100%;
+  border-right: 4.5cqi solid rgba(31, 122, 112, 0.68);
+  transform-origin: bottom right;
+}
+
+.flower-grass:nth-child(even) {
+  left: 55%;
+  border-top-left-radius: 100%;
+  border-left: 4.5cqi solid rgba(31, 122, 112, 0.68);
+  transform-origin: bottom left;
+}
+
+.flower-grass__3 { left: 70%; width: 66cqi; height: 88cqi; }
+.flower-grass__4 { right: 70%; width: 66cqi; height: 80cqi; }
+
+.animate.flower-container { animation: flower-rotate 12s linear infinite; }
+.animate .flower-circle { animation: grass-grow 0.25s ease-in forwards 2s; }
+.animate .flower-petal {
+  animation: petal-grow 0.45s ease-in forwards, flower-rotate 3s linear infinite;
+}
+
+.animate .flower-petal__3 { animation-delay: 2.1s; }
+.animate .flower-petal__2 { animation-delay: 2.18s; }
+.animate .flower-petal__4 { animation-delay: 2.26s; }
+.animate .flower-petal__7 { animation-delay: 2.34s; }
+.animate .flower-petal__8 { animation-delay: 2.42s; }
+.animate .flower-petal__6 { animation-delay: 2.5s; }
+.animate .flower-petal__5 { animation-delay: 2.58s; }
+.animate .flower-petal__1 { animation-delay: 2.65s; }
+
+.animate .flower-stem { animation: stem-grow 2s ease-in forwards; }
+.animate .flower-grass { animation: grass-grow 0.8s ease-in forwards 1s, flower-rotate 6s linear infinite; }
+.animate .flower-leaf { animation: grass-grow 0.6s ease-in forwards, flower-rotate 6s linear infinite; }
+
+.animate .flower-leaf__2 { animation-delay: 1.4s; }
+.animate .flower-leaf__1 { animation-delay: 1.3s; }
+.animate .flower-leaf__4 { animation-delay: 1.2s; }
+.animate .flower-leaf__3 { animation-delay: 1.05s; }
+.animate .flower-leaf__6 { animation-delay: 0.9s; }
+.animate .flower-leaf__5 { animation-delay: 0.75s; }
+
+.animate .flower-light { animation: light-float 5s ease-in-out infinite; }
+.animate .flower-light__1 { animation-delay: 3.3s; }
+.animate .flower-light__2 { animation-delay: 3.8s; }
+.animate .flower-light__3 { animation-delay: 4.3s; }
+.animate .flower-light__4 { animation-delay: 4.8s; }
+.animate .flower-light__5 { animation-delay: 5.3s; }
+.animate .flower-light__6 { animation-delay: 5.8s; }
+.animate .flower-light__7 { animation-delay: 6.3s; }
+.animate .flower-light__8 { animation-delay: 6.8s; }
+
+@keyframes petal-grow {
+  0% { scale: 0; opacity: 0.9; }
+  50% { scale: 1; opacity: 0.9; }
+  75% { scale: 1.1; opacity: 0.95; }
+  90% { scale: 0.95; opacity: 0.95; }
+  100% { scale: 1; opacity: 1; }
+}
+
+@keyframes grass-grow { to { opacity: 1; scale: 1; } }
+@keyframes stem-grow {
+  0% { border-radius: 10%; }
+  100% { transform: scaleY(1); }
+}
+@keyframes flower-rotate {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: 5deg; }
+  75% { rotate: -5deg; }
+}
+@keyframes shrink {
+  to { transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes light-float {
+  0% { opacity: 0; transform: translate(0, 0); }
+  25% { opacity: 1; transform: translate(20cqi, -25cqi); }
+  50% { opacity: 1; transform: translate(0, -50cqi); }
+  75% { opacity: 1; transform: translate(-20cqi, -75cqi); }
+  100% { opacity: 0; transform: translate(0, -100cqi); }
+}
+
+/* ============ НАПІВПРОЗОРА СКЛЯНА КАРТКА БЕЗ СКРОЛБАРУ ============ */
+.card-layer {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: max(18px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.glass-card {
+  width: 100%;
+  max-width: 392px;
+  max-height: 86dvh;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 22px 18px 20px;
+  border-radius: 20px;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 18, 28, 0.56) 0%,
+    rgba(10, 12, 20, 0.72) 100%
+  );
+  backdrop-filter: blur(15px) saturate(135%);
+  -webkit-backdrop-filter: blur(15px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+  opacity: 0;
+  transform: translateY(24px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-card::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.glass-card.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: all;
+}
+
+.card-view {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-view[hidden] {
+  display: none;
+}
+
+.card-view.active {
+  animation: viewIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes viewIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hero-name {
+  font-size: 2.05rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.05;
+  margin-bottom: 6px;
+  background: linear-gradient(180deg, #ffffff 0%, #e9d5ff 70%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-tagline {
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: rgba(248, 247, 252, 0.88);
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+  margin-bottom: 14px;
+}
+
+.hero-tagline strong {
+  color: #e9d5ff;
+  font-weight: 700;
+}
+
+.card-block {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.block-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #d8b4fe;
+  margin-bottom: 7px;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+}
+
+.block-text {
+  font-size: 0.87rem;
+  line-height: 1.56;
+  color: rgba(248, 247, 252, 0.96);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+}
+
+.block-text.second-p {
+  margin-top: 9px;
+}
+
+/* Головна кнопка «Подивитись» та «Отримати підказку» */
+.card-cta {
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(233, 213, 255, 0.65);
+  background: linear-gradient(
+    180deg,
+    rgba(146, 102, 204, 0.52) 0%,
+    rgba(88, 52, 146, 0.68) 100%
+  );
+  color: #ffffff;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 6px 20px rgba(139, 92, 246, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-cta:active {
+  transform: scale(0.97);
+}
+
+/* ============ ЄДИНИЙ СЛАЙДЕР ПІД ШИРОКІ ПАНОРАМИ ============ */
+.gallery-top {
+  margin-bottom: 11px;
+}
+
+.gallery-top .block-title {
+  margin-bottom: 0;
+}
+
+.slider-viewport {
+  position: relative;
+}
+
+.nasa-slider {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  border-radius: 12px;
+}
+
+.nasa-slider::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.nasa-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(5, 6, 16, 0.78);
+}
+
+.nasa-media {
+  width: 100%;
+  height: clamp(150px, 24dvh, 195px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px;
+  cursor: zoom-in;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 25% 30%, rgba(168, 85, 247, 0.2), transparent 52%),
+    radial-gradient(circle at 75% 70%, rgba(45, 212, 191, 0.14), transparent 52%),
+    rgba(5, 6, 16, 0.8);
+}
+
+.nasa-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 8px;
+}
+
+.nasa-fallback {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+  padding: 16px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.nasa-fallback span {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #e9d5ff;
+}
+
+.nasa-fallback small {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.nasa-media.placeholder {
+  cursor: default;
+}
+
+.nasa-media.placeholder .nasa-fallback {
+  display: flex;
+}
+
+.slide-hint {
+  margin-top: 8px;
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.62);
+  text-align: center;
+}
+
+/* Панель перемикання під фото — використовується і в картці, і в повноекранному режимі */
+.slider-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.slider-controls[hidden] {
+  display: none;
+}
+
+.slider-btn {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(233, 213, 255, 0.65);
+  background: linear-gradient(
+    180deg,
+    rgba(146, 102, 204, 0.44) 0%,
+    rgba(88, 52, 146, 0.58) 100%
+  );
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow:
+    0 4px 14px rgba(139, 92, 246, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.slider-btn:hover {
+  border-color: rgba(243, 232, 255, 0.9);
+  background: linear-gradient(
+    180deg,
+    rgba(168, 85, 247, 0.56) 0%,
+    rgba(107, 33, 168, 0.7) 100%
+  );
+}
+
+.slider-btn:active {
+  transform: scale(0.92);
+}
+
+.slider-dots {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 8px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.32);
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.25s ease, background 0.25s ease, border-radius 0.25s ease;
+}
+
+.dot.active {
+  width: 22px;
+  border-radius: 999px;
+  background: #e9d5ff;
+}
+
+.gallery-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#viewGallery .gallery-actions,
+#viewForecast .gallery-actions {
+  margin-top: 14px;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 2px 0;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.link-btn:active,
+.link-btn:hover {
+  color: #ffffff;
+}
+
+.link-btn.accent {
+  color: #e9d5ff;
+}
+
+/* ============ ПОВНОЕКРАННИЙ ПЕРЕГЛЯД (LIGHTBOX) ЗІ СЛАЙДЕРОМ ============ */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: max(56px, calc(env(safe-area-inset-top) + 46px)) 12px max(22px, env(safe-area-inset-bottom));
+  background: rgba(5, 6, 14, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: viewIn 0.22s ease;
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox-close {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(20, 20, 34, 0.85);
+  color: #ffffff;
+  font-size: 1.4rem;
+  line-height: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+
+.lightbox-stage {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  overflow: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: auto;
+}
+
+.lightbox-stage::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.lightbox-img-wrap {
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.lightbox-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 68dvh;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7);
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.lightbox-img[hidden] {
+  display: none;
+}
+
+.lightbox-img.switching {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+/* Режим наближення для зручного перегляду у вертикальному положенні */
+.lightbox-stage.zoomed .lightbox-img-wrap {
+  width: max-content;
+  min-width: 100%;
+  padding: 0 4px;
+}
+
+.lightbox-stage.zoomed .lightbox-img {
+  width: min(185vw, 900px);
+  max-width: none;
+  height: auto;
+  max-height: none;
+  cursor: zoom-out;
+}
+
+.lightbox-stage.zoomed.is-wide .lightbox-img {
+  width: auto;
+  height: min(60dvh, 480px);
+}
+
+@media (min-width: 768px) {
+  .lightbox-stage.zoomed.is-wide .lightbox-img {
+    width: 170%;
+    height: auto;
+  }
+}
+
+.lightbox-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  padding: 20px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.lightbox-fallback[hidden] {
+  display: none;
+}
+
+.lightbox-fallback span {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #e9d5ff;
+}
+
+.lightbox-fallback small {
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.lightbox-hint {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.62);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.lightbox-controls {
+  width: 100%;
+  max-width: 360px;
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+/* ============ ФІНАЛЬНЕ ПЕРЕДБАЧЕННЯ ============ */
+.forecast-card {
+  min-height: 126px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.forecast-text {
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: #f8f7fc;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.forecast-text.updating {
+  opacity: 0;
+  transform: translateY(6px);
+}

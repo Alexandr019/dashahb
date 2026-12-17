@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BIGASS — Даша</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./flowers.css" />
+</head>
+<body>
+  <canvas id="particles-canvas"></canvas>
+  <div class="ambient-overlay"></div>
+
+  <!-- 12 квітів (усі в межах екрана, розквітають до появи картки) -->
+  <div class="ground">
+    <div class="flower-container"></div>
+    <div class="flower-container"></div>
+    <div class="flower-container"></div>
+    <div class="flower-container"></div>
+    <div class="flower-container"></div>
+    <div class="flower-container"></div>
+    <div class="flower-container"></div>
+    <div class="flower-container"></div>
+    <div class="flower-container"></div>
+    <div class="flower-container"></div>
+    <div class="flower-container"></div>
+    <div class="flower-container"></div>
+  </div>
+
+  <!-- Напівпрозора скляна картка без скролбару -->
+  <main class="card-layer">
+    <section class="glass-card" id="glassCard">
+
+      <!-- Крок 1: привітання та підводка -->
+      <div class="card-view active" id="viewGreeting">
+        <h1 class="hero-name">Даша</h1>
+        <p class="hero-tagline">
+          Вміє тримати команду <strong>BIGASS</strong> у тонусі й робити кожен день яскравішим.
+        </p>
+
+        <div class="card-block">
+          <p class="block-text">
+            Хочу привітати тебе з твоїм особливим днем! Бажаю, щоб поруч завжди були свої люди, задуми виходили ще крутіше, ніж планувалось, а приводів посміхатись ставало тільки більше.
+          </p>
+          <p class="block-text second-p">
+            Ти сама постійно вмієш дивувати, тож хотілося цього разу здивувати й тебе. Вирішив перевірити, що про нас усіх приховує космос — і там знайшлося дещо цікаве. Хочеш поглянути?
+          </p>
+        </div>
+
+        <button class="card-cta" id="openGalleryBtn" type="button">Подивитись</button>
+      </div>
+
+      <!-- Крок 2: єдиний слайдер з усіма знімками -->
+      <div class="card-view" id="viewGallery" hidden>
+        <div class="gallery-top">
+          <h2 class="block-title">Знімки з космосу</h2>
+        </div>
+
+        <div class="slider-viewport">
+          <div class="nasa-slider" id="nasaSlider"></div>
+        </div>
+
+        <p class="slide-hint">Натисни на фото, щоб збільшити</p>
+
+        <div class="slider-controls" id="sliderControls">
+          <button class="slider-btn prev" id="prevSlide" type="button" aria-label="Попереднє фото">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+
+          <div class="slider-dots" id="sliderDots"></div>
+
+          <button class="slider-btn next" id="nextSlide" type="button" aria-label="Наступне фото">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <div class="gallery-actions">
+          <button class="link-btn" id="backToTextBtn" type="button">← Назад</button>
+          <button class="link-btn accent" id="toWishesBtn" type="button">Ще кілька слів →</button>
+        </div>
+      </div>
+
+      <!-- Крок 3: головне щире побажання -->
+      <div class="card-view" id="viewWishes" hidden>
+        <div class="card-block">
+          <h2 class="block-title">І ще дещо від мене</h2>
+          <p class="block-text">
+            Ти одна з тих людей, поруч із якими завжди легко, весело й ніколи не буває нудно — вмієш зарядити настроєм навіть у звичайний день. Залишайся такою ж справжньою, драйвовою й не втрачай цього свого вогнику.
+          </p>
+          <p class="block-text second-p">
+            Бажаю тобі великої удачі в усьому, за що берешся. Нехай вистачає сил, натхнення й трохи везіння на кожну твою ціль, навіть найсміливішу. Лови свої шанси, не сумнівайся в собі — і нехай далі буде тільки крутіше!
+          </p>
+        </div>
+
+        <div class="gallery-actions">
+          <button class="link-btn" id="backToGalleryBtn" type="button">← До фото</button>
+          <button class="link-btn accent" id="toForecastBtn" type="button">Твій прогноз →</button>
+        </div>
+      </div>
+
+      <!-- Крок 4 (фінал): генератор передбачень на новий рік -->
+      <div class="card-view" id="viewForecast" hidden>
+        <div class="card-block forecast-card">
+          <h2 class="block-title">Передбачення на твій новий рік</h2>
+          <p class="forecast-text" id="forecastText">
+            Натисни кнопку нижче — космос підкине тобі підказку на цей рік.
+          </p>
+        </div>
+
+        <button class="card-cta" id="forecastBtn" type="button">Отримати підказку</button>
+
+        <div class="gallery-actions">
+          <button class="link-btn" id="backToWishesBtn" type="button">← Назад</button>
+          <button class="link-btn accent" id="restartBtn" type="button">↺ Спочатку</button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Повноекранний перегляд зі слайдером під вертикальний екран -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Закрити">×</button>
+
+    <div class="lightbox-stage" id="lightboxStage">
+      <div class="lightbox-img-wrap" id="lightboxImgWrap">
+        <img class="lightbox-img" id="lightboxImg" src="" alt="Знімок із космосу" draggable="false" />
+        <div class="lightbox-fallback" id="lightboxFallback" hidden>
+          <span id="lightboxFallbackFile"></span>
+          <small>Поклади фото в папку поруч</small>
+        </div>
+      </div>
+    </div>
+
+    <small class="lightbox-hint" id="lightboxHint">Гортай фото або натисни, щоб наблизити</small>
+
+    <div class="slider-controls lightbox-controls" id="lightboxControls">
+      <button class="slider-btn prev" id="lightboxPrev" type="button" aria-label="Попереднє фото">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <div class="slider-dots" id="lightboxDots"></div>
+
+      <button class="slider-btn next" id="lightboxNext" type="button" aria-label="Наступне фото">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script src="./flowers.js"></script>
+</body>
+</html>
